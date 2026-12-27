@@ -29,7 +29,7 @@ async def login(request:Request,data:OAuth2PasswordRequestForm = Depends(),db = 
     if result is None or not verify_password(data.password,result.hash_password):
         raise HTTPException(401,detail="Incoorrect email or password")
 
-    token_access = create_refresh_token(result.id)
+    token_access = create_access_token(result.id)
     token_refresh = create_refresh_token(result.id)
 
     return {

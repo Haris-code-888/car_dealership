@@ -30,8 +30,9 @@ async def vechile(id:int,db = Depends(get_db),user_id = Depends(get_current_user
 @vechile_router.post("",response_model=VechileResponse)
 async def buy(data:VechileCreate,db = Depends(get_db),user_id = Depends(get_current_user)):
     data = await vehicle.create(db,data,user_id)
-    key = f"user_{id}"
-    vehicle_cache.pop(key,None)
+    # key = f"user_{id}"
+    # vehicle_cache.pop(key,None)
+    vehicle_cache.pop(f"user_{user_id}", None)
     return data
 
 @vechile_router.put("/{id}",response_model=VechileResponse)
@@ -41,8 +42,9 @@ async def update(id:int,data:VechileCreate,db = Depends(get_db),user_id = Depend
         raise HTTPException(404,detail="Not found")
     
     result = await vehicle.update(db,vehicle_data,data)
-    key = f"user_{id}"
-    vehicle_cache.pop(key,None)
+    # key = f"user_{id}"
+    # vehicle_cache.pop(key,None)
+    vehicle_cache.pop(f"user_{user_id}", None)
     return result
 
 
@@ -50,12 +52,13 @@ async def update(id:int,data:VechileCreate,db = Depends(get_db),user_id = Depend
 
 
 @vechile_router.delete("/{id}",)
-async def update(id:int,db = Depends(get_db),user_id = Depends(get_current_user)):
+async def delete(id:int,db = Depends(get_db),user_id = Depends(get_current_user)):
     vechile_data = await vehicle.get_by_id(db,id,user_id)
     if vechile_data is None:
         raise HTTPException(404,detail="Not found")
 
     await vehicle.deleted(db,vechile_data)
-    key = f"user_{id}"
-    vehicle_cache.pop(key,None)
+    # key = f"user_{id}"
+    # vehicle_cache.pop(key,None)
+    vehicle_cache.pop(f"user_{user_id}", None)
     return {"message" : " Deleted Successfully"}

@@ -12,13 +12,22 @@ async def get_db():
 
 
 
-def get_current_user(token = Depends(token)):
+# def get_current_user(token = Depends(token)):
 
+#     data = decode_token(token)
+
+#     id = int(data.get("sub"))
+#     if id is None:
+#         raise HTTPException(404,detail="User not found")
+#     if user.get_by_id(get_db,id) is None:
+#          raise HTTPException(404,detail="User not found")
+#     return id
+
+async def get_current_user(token = Depends(token), db = Depends(get_db)):
     data = decode_token(token)
-
-    id = int(data.get("sub"))
-    if id is None:
-        raise HTTPException(404,detail="User not found")
-    if user.get_by_id(get_db,id) is None:
-         raise HTTPException(404,detail="User not found")
-    return id
+    if data.get("type") != "access":
+        raise HTTPException(401, detail="Not an access token")
+    user_id = int(data["sub"])
+    if await user.get_by_id(db, user_id) is None:
+        raise HTTPException(401, detail="User not found")
+    return user_id
