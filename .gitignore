@@ -1,2 +1,4 @@
-ML.md
-car.db
+__pycache__/
+.venv/
+.env
+*.db
