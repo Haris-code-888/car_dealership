@@ -22,7 +22,7 @@ def create_access_token(sub:int):
     return jwt.encode(payload,setting.secret_key,algorithm=setting.algorithm)
 
 def create_refresh_token(sub:int):
-    expire = datetime.now(timezone.utc)+ timedelta(days=setting.token_access_minutes)
+    expire = datetime.now(timezone.utc)+ timedelta(days=setting.token_refresh_days)
     payload = {"sub": str(sub), "exp" : expire,"type": "refresh"}
     return jwt.encode(payload,setting.secret_key,algorithm=setting.algorithm)
 
@@ -32,5 +32,5 @@ def decode_token(token:str):
         return jwt.decode(token,setting.secret_key,algorithms=[setting.algorithm])
 
     except (InvalidTokenError,ValueError,TypeError):
-        raise HTTPException(400,detail="Some thing wrong with the token")
+        raise HTTPException(401, detail="Invalid or expired token")
 

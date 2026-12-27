@@ -9,7 +9,7 @@ from app.ratelimiting import limiter
 from app.routes.vehicle import vechile_router
 from app.routes.user import user_router
 from app.routes.auth import auth_router
-from app import models
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
