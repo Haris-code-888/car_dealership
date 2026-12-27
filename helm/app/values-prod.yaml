@@ -1,0 +1,3 @@
+tag: v1
+host: prod.localhost
+dbStorage: 2Gi
