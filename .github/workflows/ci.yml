@@ -1,0 +1,74 @@
+name: ci
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/haris-code-888/car_dealership:${{ github.sha }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: cardb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d cardb"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo
+
+      - name: Tests
+        env:
+          DB_URL: postgresql+asyncpg://app:ci-only-password@localhost:5432/cardb
+          SECRET_KEY: test-only-test-only-test-only-test-only
+          ALGORITHM: HS256
+          TOKEN_ACCESS_MINUTES: 15
+          TOKEN_REFRESH_DAYS: 7
+        run: uv run --locked python -m pytest
+
+      - name: Code scan
+        run: uvx --python 3.13 semgrep scan --config p/python --error app
+
+      - name: Dependency scan
+        run: |
+          uv export --locked --no-dev --no-emit-project -o /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --disable-pip
+
+      - name: Build image
+        run: docker build -t "$IMAGE" .
+
+      - name: Image scan
+        run: >-
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$PWD/.trivyignore:/.trivyignore"
+          aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed
+          --ignorefile /.trivyignore --exit-code 1 "$IMAGE"
+
+      - name: Push image
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
