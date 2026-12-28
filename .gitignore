@@ -4,3 +4,4 @@ __pycache__/
 *.db
 Devops.md
 ML.md
+parser.py
