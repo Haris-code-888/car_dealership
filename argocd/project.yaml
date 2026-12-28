@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: car-dealership
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/Haris-code-888/car_dealership.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: dev
+    - server: https://kubernetes.default.svc
+      namespace: prod
