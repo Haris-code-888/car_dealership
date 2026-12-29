@@ -7,6 +7,10 @@ prometheus:
     serviceMonitorSelector:
       matchLabels:
         release: monitoring
+    ruleNamespaceSelector: {}
+    ruleSelector:
+      matchLabels:
+        release: monitoring
 kubeControllerManager:
   enabled: false
 kubeScheduler:

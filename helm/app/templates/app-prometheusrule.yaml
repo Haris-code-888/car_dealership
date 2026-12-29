@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: car-dealership-app
+      rules:
+        - alert: CarDealershipAppDown
+          expr: up{job="app"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Car dealership app is down"
+            description: "Prometheus cannot scrape the app metrics endpoint in namespace {{`{{ $labels.namespace }}`}}."
+
+        - alert: CarDealershipHigh5xxRate
+          expr: |
+            (
+              sum by (namespace) (
+                rate(http_requests_total{job="app",status="5xx"}[5m])
+              )
+              /
+              sum by (namespace) (
+                rate(http_requests_total{job="app"}[5m])
+              )
+            ) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Car dealership app has a high 5xx rate"
+            description: "More than 5 percent of requests in namespace {{`{{ $labels.namespace }}`}} returned 5xx responses for 5 minutes."
