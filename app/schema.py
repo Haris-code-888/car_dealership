@@ -1,11 +1,16 @@
-from pydantic import BaseModel,ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserCreate(BaseModel):
 
     username: str
-    email: str
-    password:str
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+
+class RefreshTokenRequest(BaseModel):
+
+    refresh_token: str
 
 
 class UserResponse(BaseModel):

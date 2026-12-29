@@ -22,7 +22,7 @@ async def vechile(id:int,db = Depends(get_db),user_id = Depends(get_current_user
     data = await vehicle.get_single(db,id,user_id)
     if data is None:
         raise HTTPException(404,detail="Not found")
-    key = f"user_{id}"
+    key = f"user_{user_id}"
     vehicle_cache.pop(key,None)
     return data
 

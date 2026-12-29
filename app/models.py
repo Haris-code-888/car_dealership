@@ -20,4 +20,4 @@ class Vehcile(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     company_name: Mapped[str]
     model:Mapped[str]
-    owner_id:Mapped[int] = mapped_column(ForeignKey("user.id"))
+    owner_id:Mapped[int] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"))

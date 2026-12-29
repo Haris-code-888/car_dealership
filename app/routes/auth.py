@@ -1,8 +1,14 @@
 from fastapi import APIRouter,Depends,Request
 from fastapi.security import OAuth2PasswordRequestForm
-from app.schema import UserResponse,UserCreate
+from app.schema import RefreshTokenRequest, UserCreate, UserResponse
 from app.dependency import get_db
-from app.secruity import hash_password,verify_password,create_access_token,create_refresh_token
+from app.secruity import (
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    hash_password,
+    verify_password,
+)
 from app.ratelimiting import limiter
 from fastapi import HTTPException
 
@@ -36,6 +42,19 @@ async def login(request:Request,data:OAuth2PasswordRequestForm = Depends(),db = 
         "access_token": token_access,
         "token_refresh" : token_refresh
     }
+
+
+@auth_router.post("/refresh")
+async def refresh(data: RefreshTokenRequest, db = Depends(get_db)):
+    token_data = decode_token(data.refresh_token)
+    if token_data.get("type") != "refresh":
+        raise HTTPException(401, detail="Not a refresh token")
+
+    user_id = int(token_data["sub"])
+    if await auth.get_by_id(db, user_id) is None:
+        raise HTTPException(401, detail="User not found")
+
+    return {"access_token": create_access_token(user_id)}
 
 
 

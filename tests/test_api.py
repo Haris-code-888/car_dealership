@@ -43,6 +43,17 @@ def test_vehicle_crud(client):
     assert client.get("/vechiles/", headers=headers).json() == []
 
 
+def test_refresh_token(client):
+    tokens = sign_up(client)
+
+    response = client.post("/auth/refresh", json={"refresh_token": tokens["token_refresh"]})
+    response.raise_for_status()
+    assert "access_token" in response.json()
+
+    protected = client.get("/vechiles/", headers=bearer(response.json()["access_token"]))
+    assert protected.status_code == 200
+
+
 def test_access_rules(client):
     owner = sign_up(client)
     other = bearer(sign_up(client)["access_token"])

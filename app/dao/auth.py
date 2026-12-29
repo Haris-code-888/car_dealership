@@ -7,6 +7,11 @@ async def get_by_email(db:AsyncSession,email):
     return data.scalar_one_or_none()
 
 
+async def get_by_id(db: AsyncSession, user_id: int):
+    data = await db.execute(select(User).where(User.id == user_id))
+    return data.scalar_one_or_none()
+
+
 
 async def create_user(db:AsyncSession,data):
     new_data = User(username = data.username,email = data.email,hash_password = data.password)

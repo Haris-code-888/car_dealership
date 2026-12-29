@@ -5,3 +5,7 @@ __pycache__/
 Devops.md
 ML.md
 parser.py
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
