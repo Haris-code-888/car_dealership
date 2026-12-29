@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: car-dealership-app-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  car-dealership-app.json: |
+    {
+      "title": "Car Dealership App",
+      "uid": "car-dealership-app",
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "refresh": "30s",
+      "panels": [
+        {
+          "type": "stat",
+          "title": "App Up",
+          "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
+          "targets": [{"expr": "up{job=\"app\"}", "legendFormat": "{{namespace}}"}],
+          "fieldConfig": {"defaults": {"min": 0, "max": 1}}
+        },
+        {
+          "type": "timeseries",
+          "title": "Request Rate",
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+          "targets": [{"expr": "sum by (namespace) (rate(http_requests_total{job=\"app\"}[5m]))", "legendFormat": "{{namespace}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        },
+        {
+          "type": "timeseries",
+          "title": "5xx Rate",
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+          "targets": [{"expr": "sum by (namespace) (rate(http_requests_total{job=\"app\",status=\"5xx\"}[5m]))", "legendFormat": "{{namespace}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        },
+        {
+          "type": "timeseries",
+          "title": "Request Latency p95",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "targets": [{"expr": "histogram_quantile(0.95, sum by (namespace, le) (rate(http_request_duration_seconds_bucket{job=\"app\"}[5m])))", "legendFormat": "{{namespace}}"}],
+          "fieldConfig": {"defaults": {"unit": "s"}}
+        },
+        {
+          "type": "timeseries",
+          "title": "Requests by Status",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "targets": [{"expr": "sum by (namespace, status) (rate(http_requests_total{job=\"app\"}[5m]))", "legendFormat": "{{namespace}} {{status}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        }
+      ]
+    }

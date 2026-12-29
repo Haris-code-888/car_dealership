@@ -16,6 +16,9 @@ spec:
     - repoURL: https://github.com/Haris-code-888/car_dealership.git
       targetRevision: HEAD
       ref: values
+    - repoURL: https://github.com/Haris-code-888/car_dealership.git
+      targetRevision: HEAD
+      path: monitoring/dashboard
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

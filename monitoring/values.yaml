@@ -1,6 +1,9 @@
 grafana:
   admin:
     existingSecret: grafana-admin
+  sidecar:
+    dashboards:
+      enabled: true
 prometheus:
   prometheusSpec:
     serviceMonitorNamespaceSelector: {}
