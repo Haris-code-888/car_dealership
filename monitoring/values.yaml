@@ -1,6 +1,12 @@
 grafana:
   admin:
     existingSecret: grafana-admin
+prometheus:
+  prometheusSpec:
+    serviceMonitorNamespaceSelector: {}
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring
 kubeControllerManager:
   enabled: false
 kubeScheduler:
