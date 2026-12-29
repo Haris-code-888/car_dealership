@@ -40,7 +40,6 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from prometheus_client import start_http_server
 from prometheus_fastapi_instrumentator import Instrumentator
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -57,7 +56,6 @@ from app.routes.vehicle import vechile_router
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    start_http_server(9000)
     yield
 
 
@@ -70,7 +68,7 @@ app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(vechile_router)
 
-Instrumentator().instrument(app)
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/")
