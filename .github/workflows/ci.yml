@@ -46,6 +46,9 @@ jobs:
           TOKEN_REFRESH_DAYS: 7
         run: uv run --locked python -m pytest
 
+      - name: Terraform scan
+        run: uvx --python 3.12 checkov@3.4.20 -d terraform --framework terraform --compact --quiet
+
       - name: Code scan
         run: uvx --python 3.13 semgrep scan --config p/python --error app
 

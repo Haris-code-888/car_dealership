@@ -3,6 +3,9 @@ data "aws_ssm_parameter" "ubuntu" {
 }
 
 resource "aws_instance" "server" {
+  #checkov:skip=CKV_AWS_135:m7i-flex is always EBS optimized and setting it would replace the server
+  #checkov:skip=CKV_AWS_88:Public IP avoids the cost of a NAT gateway; only port 80 is open, to one IP
+  #checkov:skip=CKV_AWS_126:Detailed monitoring costs extra and Prometheus already collects metrics
   ami                         = data.aws_ssm_parameter.ubuntu.insecure_value
   instance_type               = "m7i-flex.large"
   subnet_id                   = aws_subnet.public.id

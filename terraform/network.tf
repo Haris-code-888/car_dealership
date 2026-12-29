@@ -1,5 +1,11 @@
 resource "aws_vpc" "main" {
+  #checkov:skip=CKV2_AWS_11:Flow logs add cost and are not needed for short-lived test servers
   cidr_block = "10.0.0.0/16"
+}
+
+# Removes every rule from the default security group
+resource "aws_default_security_group" "main" {
+  vpc_id = aws_vpc.main.id
 }
 
 resource "aws_internet_gateway" "main" {
